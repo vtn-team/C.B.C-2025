@@ -4,15 +4,26 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using static UnityEngine.EventSystems.EventTrigger;
 
 /// <summary>
 /// 起動時に実行されるコード
 /// </summary>
 public class BattleRoyal : MonoBehaviour
 {
+    [Serializable]
+    class BulletEntry
+    {
+        public string Name;
+        public BulletBase Bullet;
+    }
+
     [SerializeField] GameObject _playerBase;
+    [SerializeField] GameObject _namePlate;
+    [SerializeField] GameObject _canvas;
+    [SerializeField] UnityEngine.UI.Text _nameList;
     [SerializeField] Cinemachine.CinemachineTargetGroup _targetGroup;
-    [SerializeField] List<BulletBase> _entry;
+    [SerializeField] List<BulletEntry> _entry;
 
     const int SHOT_INTERVAL = 10;
     int _shotCount = 0;
@@ -40,11 +51,19 @@ public class BattleRoyal : MonoBehaviour
 
             if (i < _entry.Count)
             {
-                player.AssignBullet(_entry[i].GetType());
+                GameObject namePlate = GameObject.Instantiate(_namePlate, _canvas.transform);
+                NamePlate np = namePlate.GetComponent<NamePlate>();
+                np.Setup(playerObj, _entry[i].Name);
+
+                player.AssignBullet(_entry[i].Name, _entry[i].Bullet.GetType());
             }
             else
             {
-                player.AssignBullet(typeof(DefaultBullet));
+                GameObject namePlate = GameObject.Instantiate(_namePlate, _canvas.transform);
+                NamePlate np = namePlate.GetComponent<NamePlate>();
+                np.Setup(playerObj, "NPC");
+
+                player.AssignBullet("NPC", typeof(DefaultBullet));
             }
         }
     }
@@ -52,6 +71,8 @@ public class BattleRoyal : MonoBehaviour
     private void Update()
     {
         _shotCount++;
+
+        string nameList = "";
         if (_shotCount >= SHOT_INTERVAL)
         {
             var list = GameObject.FindObjectsOfType<Player>();
@@ -61,6 +82,21 @@ public class BattleRoyal : MonoBehaviour
             }
             _shotCount = 0;
         }
+
+        var plList = GameObject.FindObjectsOfType<Player>();
+        foreach (var p in plList)
+        {
+            var entry = _entry.Where(b => b.Bullet.GetType().ToString() == p.name);
+            if(entry.Count() > 0)
+            {
+                nameList += entry.Single().Name + "\n";
+            }
+            else
+            {
+                nameList += p.name + "\n";
+            }
+        }
+        _nameList.text = nameList;
     }
 }
 
