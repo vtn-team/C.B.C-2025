@@ -18,6 +18,7 @@ public class NamePlate : MonoBehaviour
     {
         _target = go;
         _text.text = targetName;
+        this.gameObject.SetActive(false);
     }
 
     void Update()
@@ -28,6 +29,6 @@ public class NamePlate : MonoBehaviour
             return;
         }
 
-        this.transform.position = Camera.main.WorldToScreenPoint(_target.transform.position);
+        this.transform.position = Camera.main.WorldToScreenPoint(_target.transform.position+new Vector3(0,10,0));
     }
 }
